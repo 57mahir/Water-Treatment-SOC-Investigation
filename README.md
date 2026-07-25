@@ -38,39 +38,39 @@ Each stage below is backed by a screenshot pulled directly from the logs, IDS al
 
 **1. Reconnaissance** – Suricata alerts showing the attacker IP (5.1.83.4) port scanning multiple DMZ hosts (VPN, web server, CRM/Finance, mail server) within the same second, consistent with an automated scan.
 
-![Suricata alerts showing port scans against DMZ hosts](images/01-reconnaissance-dmz-scan.jpg)
+![Suricata alerts showing port scans against DMZ hosts](01-reconnaissance-dmz-scan.jpg)
 
 **2. Initial access** – successful SSH brute force against the CRM/Finance server using the weak `bitnami` account, the first real foothold in the attack chain.
 
-![sshd log showing a successful brute force login for user bitnami](images/02-initial-access-brute-force.jpg)
+![sshd log showing a successful brute force login for user bitnami](02-initial-access-brute-force.jpg)
 
 **3. Persistence** – Windows Security log showing new, non-standard service accounts (`sshd_7128`, `sshd_8564`, etc.) logging into Finance Lead WS for the first time, created so the attacker could get back in if the original account was disabled.
 
-![Windows Security log showing new accounts logging in for the first time on Finance Lead WS](images/03-persistence-account-creation.jpg)
+![Windows Security log showing new accounts logging in for the first time on Finance Lead WS](03-persistence-account-creation.jpg)
 
 **4. Lateral movement** – Wireshark capture of the SSH handshake from the compromised CRM/Finance server (192.168.121.152) out to Finance Lead WS (192.168.125.120), the pivot from the DMZ into the Finance subnet.
 
-![Wireshark capture of an SSH handshake between CRM/Finance and Finance Lead WS](images/04-lateral-movement-ssh-pivot.jpg)
+![Wireshark capture of an SSH handshake between CRM/Finance and Finance Lead WS](04-lateral-movement-ssh-pivot.jpg)
 
 **5. Privilege escalation** – sshd log on the Inventory server showing another successful `bitnami` brute force, this time from inside the Finance subnet, giving the attacker a foothold on the Operations subnet.
 
-![sshd log showing a successful bitnami login on the Inventory server](images/05-privilege-escalation-root.jpg)
+![sshd log showing a successful bitnami login on the Inventory server](05-privilege-escalation-root.jpg)
 
 **6. Discovery** – sudo log on the Inventory server showing the attacker running `netstat -ano` as root to map out active connections and listening ports before deciding on their next target.
 
-![sudo log showing the netstat -ano command executed as root](images/06-discovery-netstat.jpg)
+![sudo log showing the netstat -ano command executed as root](06-discovery-netstat.jpg)
 
 **7. Command and control** – geolocation lookup on the external IP the compromised Engineering Workstation connected out to, resolving to Hong Kong, most likely the attacker's C2 infrastructure.
 
-![Geolocation data showing the external C2 IP resolving to Hong Kong](images/07-command-and-control-external-ip.jpg)
+![Geolocation data showing the external C2 IP resolving to Hong Kong](07-command-and-control-external-ip.jpg)
 
 **8. Impact** – the Modbus "Write Multiple Registers" request sent to the PLC, altering a holding register so the SCADA system no longer registered a dangerously high flow reading.
 
-![Wireshark capture of a Modbus Write Multiple Registers request to the PLC](images/08-impact-modbus-write.jpg)
+![Wireshark capture of a Modbus Write Multiple Registers request to the PLC](08-impact-modbus-write.jpg)
 
 **9. Evasion** – Windows Security and audit logs being cleared on the Engineering Workstation immediately after the Modbus write, the attacker's attempt to cover their tracks.
 
-![Windows log showing the Security event log being cleared](images/09-evasion-log-clearing.jpg)
+![Windows log showing the Security event log being cleared](09-evasion-log-clearing.jpg)
 
 ## MITRE ATT&CK mapping
 
